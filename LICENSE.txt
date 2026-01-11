@@ -1,0 +1,9 @@
+Copyright (c) 2025 jmenichole
+All rights reserved.
+
+PROPRIETARY / NO REDISTRIBUTION:
+This software is proprietary. Personal use only.
+No copying, modifying, publishing, distributing, or selling
+without written permission.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY.

@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🪙 DegenPing Admin Dashboard</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0a0a0f 0%, #1a0a2e 50%, #0a0a0f 100%);
+            min-height: 100vh;
+            color: #e0e0e0;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        
+        .neon-purple { color: #b388ff; text-shadow: 0 0 10px #b388ff, 0 0 20px #b388ff, 0 0 40px #7c4dff; }
+        .neon-teal { color: #00ffe5; text-shadow: 0 0 10px #00ffe5, 0 0 20px #00ffe5, 0 0 40px #00b8d4; }
+        .neon-pink { color: #ff4081; text-shadow: 0 0 10px #ff4081, 0 0 20px #ff4081; }
+        .neon-green { color: #00ff88; text-shadow: 0 0 10px #00ff88, 0 0 20px #00ff88; }
+        
+        #login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .login-box {
+            background: rgba(26, 26, 46, 0.9);
+            border: 3px solid #b388ff;
+            border-radius: 20px;
+            padding: 50px;
+            box-shadow: 0 0 40px rgba(179, 136, 255, 0.3);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+        .login-box input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #333;
+            border-radius: 10px;
+            background: #0a0a0f;
+            color: #fff;
+            font-size: 1.1em;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .login-box input:focus { outline: none; border-color: #b388ff; box-shadow: 0 0 20px rgba(179, 136, 255, 0.3); }
+        .login-error { color: #ff4081; margin-top: 10px; display: none; }
+        
+        #dashboard { display: none; }
+        
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            border-bottom: 2px solid;
+            border-image: linear-gradient(90deg, #b388ff, #00ffe5, #b388ff) 1;
+            margin-bottom: 30px;
+        }
+        header h1 { font-size: 2.5em; margin-bottom: 10px; }
+        .header-subtitle { color: #888; font-size: 0.9em; }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: rgba(26, 26, 46, 0.8);
+            border: 2px solid;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+        .stat-card.purple { border-color: #b388ff; box-shadow: 0 0 15px rgba(179, 136, 255, 0.2); }
+        .stat-card.teal { border-color: #00ffe5; box-shadow: 0 0 15px rgba(0, 255, 229, 0.2); }
+        .stat-card.pink { border-color: #ff4081; box-shadow: 0 0 15px rgba(255, 64, 129, 0.2); }
+        .stat-card.gold { border-color: #ffc107; box-shadow: 0 0 15px rgba(255, 193, 7, 0.2); }
+        .stat-card.green { border-color: #00ff88; box-shadow: 0 0 15px rgba(0, 255, 136, 0.2); }
+        .stat-number { font-size: 2em; font-weight: bold; }
+        .stat-label { color: #888; font-size: 0.85em; margin-top: 5px; }
+        
+        .card {
+            background: rgba(26, 26, 46, 0.8);
+            border: 2px solid #333;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        .card.purple-card { border-color: #b388ff; box-shadow: 0 0 25px rgba(179, 136, 255, 0.15); }
+        .card.teal-card { border-color: #00ffe5; box-shadow: 0 0 25px rgba(0, 255, 229, 0.15); }
+        
+        .card h2 { margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; color: #888; margin-bottom: 5px; font-size: 0.85em; }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #333;
+            border-radius: 10px;
+            background: #0a0a0f;
+            color: #fff;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+        input:focus, select:focus { outline: none; border-color: #b388ff; box-shadow: 0 0 15px rgba(179, 136, 255, 0.3); }
+        
+        .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.9em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-primary { background: linear-gradient(135deg, #b388ff, #7c4dff); color: #fff; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 20px rgba(179, 136, 255, 0.5); }
+        .btn-teal { background: linear-gradient(135deg, #00ffe5, #00b8d4); color: #0a0a0f; }
+        .btn-teal:hover { transform: translateY(-2px); box-shadow: 0 0 20px rgba(0, 255, 229, 0.5); }
+        .btn-pink { background: linear-gradient(135deg, #ff4081, #f50057); color: #fff; }
+        .btn-pink:hover { transform: translateY(-2px); box-shadow: 0 0 20px rgba(255, 64, 129, 0.5); }
+        .btn-danger { background: linear-gradient(135deg, #ff5252, #d32f2f); color: #fff; }
+        
+        .users-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        .users-table th, .users-table td { padding: 12px; text-align: left; border-bottom: 1px solid #333; }
+        .users-table th { color: #b388ff; font-weight: 600; text-transform: uppercase; font-size: 0.8em; }
+        .users-table tr:hover { background: rgba(179, 136, 255, 0.05); }
+        .status-active { color: #00ff88; }
+        .status-expired { color: #ff5252; }
+        .status-expiring { color: #ffc107; }
+        .plan-badge { padding: 3px 8px; border-radius: 5px; font-size: 0.8em; }
+        .plan-trial { background: rgba(0, 255, 136, 0.2); color: #00ff88; }
+        .plan-monthly { background: rgba(179, 136, 255, 0.2); color: #b388ff; }
+        .plan-yearly { background: rgba(255, 193, 7, 0.2); color: #ffc107; }
+        
+        .key-output {
+            background: #0a0a0f;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            word-break: break-all;
+            font-family: monospace;
+            font-size: 0.8em;
+            border: 2px solid #00ffe5;
+            display: none;
+        }
+        .key-output.show { display: block; }
+        .key-output pre { margin: 0; color: #00ffe5; }
+        
+        .instructions {
+            background: linear-gradient(135deg, rgba(179, 136, 255, 0.1), rgba(0, 255, 229, 0.1));
+            border-left: 4px solid #b388ff;
+            border-radius: 0 10px 10px 0;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+        .instructions h3 { color: #b388ff; margin-bottom: 15px; }
+        .instructions ol { margin-left: 20px; line-height: 2; }
+        
+        .pricing-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .pricing-card {
+            background: rgba(26, 26, 46, 0.8);
+            border: 2px solid;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+        .pricing-card.trial { border-color: #00ff88; }
+        .pricing-card.monthly { border-color: #b388ff; }
+        .pricing-card.yearly { border-color: #ffc107; }
+        .pricing-amount { font-size: 1.8em; font-weight: bold; }
+        .pricing-card.trial .pricing-amount { color: #00ff88; }
+        .pricing-card.monthly .pricing-amount { color: #b388ff; }
+        .pricing-card.yearly .pricing-amount { color: #ffc107; }
+        .pricing-features { font-size: 0.8em; color: #888; margin-top: 8px; }
+        
+        .help-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .help-modal.show { display: flex; }
+        .help-content {
+            background: #1a1a2e;
+            border: 3px solid #b388ff;
+            border-radius: 20px;
+            padding: 35px;
+            max-width: 550px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .help-content h2 { color: #b388ff; margin-bottom: 20px; }
+        .help-content h3 { color: #00ffe5; margin: 15px 0 10px; }
+        .help-content p, .help-content li { color: #aaa; line-height: 1.7; font-size: 0.9em; }
+        .help-close { margin-top: 20px; width: 100%; }
+        
+        .logout-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 15px;
+            background: rgba(255, 82, 82, 0.2);
+            border: 2px solid #ff5252;
+            color: #ff5252;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .logout-btn:hover { background: #ff5252; color: #fff; }
+        
+        .help-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 10px 15px;
+            background: rgba(179, 136, 255, 0.2);
+            border: 2px solid #b388ff;
+            color: #b388ff;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .help-btn:hover { background: #b388ff; color: #0a0a0f; }
+        
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #444;
+            border-top: 1px solid #333;
+            margin-top: 40px;
+        }
+        footer .tagline { color: #ff4081; font-style: italic; text-shadow: 0 0 10px #ff4081; }
+        
+        .copy-btn {
+            background: #333;
+            color: #fff;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+            margin-right: 5px;
+            font-size: 0.85em;
+        }
+        .copy-btn:hover { background: #444; }
+        
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #00ff88;
+            color: #0a0a0f;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-weight: bold;
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.5);
+            display: none;
+            z-index: 1001;
+        }
+        .toast.show { display: block; animation: slideUp 0.3s ease; }
+        @keyframes slideUp { from { transform: translate(-50%, 100%); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+        
+        @media (max-width: 768px) {
+            .form-row { grid-template-columns: 1fr; }
+            .btn-row { flex-direction: column; }
+            .btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <button class="help-btn" onclick="showHelp()">❓ Help</button>
+    <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+    
+    <div id="login-screen">
+        <div class="login-box">
+            <h1 class="neon-purple">🪙 DegenPing</h1>
+            <p class="neon-teal" style="font-style: italic;">Made for degens, by degens 💎🙌</p>
+            <p style="color: #666; margin-top: 20px;">Admin Dashboard</p>
+            <input type="password" id="passkey" placeholder="🔑 Enter passkey" onkeypress="if(event.key==='Enter')login()">
+            <p class="login-error" id="login-error">❌ Wrong passkey!</p>
+            <button class="btn btn-primary" onclick="login()">🔓 Unlock</button>
+        </div>
+    
+    <div id="dashboard">
+        <div class="container">
+            <header>
+                <h1 class="neon-purple">🪙 DegenPing Admin</h1>
+                <h2 class="neon-teal">License Management</h2>
+                <p class="header-subtitle">Made for degens, by degens 💎🙌</p>
+            </header>
+            
+            <div class="instructions">
+                <h3>📋 Quick Guide</h3>
+                <ol>
+                    <li><b>Add User:</b> Enter username, select plan, set pay date</li>
+                    <li><b>Generate Key:</b> Click "🔑 Generate License Key"</li>
+                    <li><b>User Pays:</b> $5/mo or $40/yr via tip.cc to jmenichole</li>
+                    <li><b>Renew:</b> Update pay date, generate new key</li>
+                </ol>
+            </div>
+            
+            <div class="pricing-cards">
+                <div class="pricing-card trial">
+                    <div class="pricing-amount">FREE</div>
+                    <div>2-Day Trial</div>
+                    <div class="pricing-features">$airdrop + $20 alerts</div>
+                <div class="pricing-card monthly">
+                    <div class="pricing-amount">$5</div>
+                    <div>Monthly</div>
+                    <div class="pricing-features">All features, 30 days</div>
+                <div class="pricing-card yearly">
+                    <div class="pricing-amount">$40</div>
+                    <div>Yearly</div>
+                    <div class="pricing-features">All features, 365 days</div>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-card purple">
+                    <div class="stat-number neon-purple" id="total-users">0</div>
+                    <div class="stat-label">Total Users</div>
+                <div class="stat-card teal">
+                    <div class="stat-number neon-teal" id="active-users">0</div>
+                    <div class="stat-label">Active</div>
+                <div class="stat-card pink">
+                    <div class="stat-number neon-pink" id="expired-users">0</div>
+                    <div class="stat-label">Expired</div>
+                <div class="stat-card gold">
+                    <div class="stat-number" style="color: #ffc107;" id="revenue">$0</div>
+                    <div class="stat-label">Revenue</div>
+            </div>
+            
+            <div class="card purple-card">
+                <h2 class="neon-purple">👤 Add / Manage User</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Discord Username</label>
+                        <input type="text" id="username" placeholder="e.g., cryptoKing">
+                    </div>
+                    <div class="form-group">
+                        <label>Plan</label>
+                        <select id="plan">
+                            <option value="trial">🎁 Free Trial (2 days)</option>
+                            <option value="monthly">💰 $5/Month</option>
+                            <option value="yearly">🚀 $40/Year</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Pay Date</label>
+                        <input type="date" id="pay-date">
+                    </div>
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="addUser()">➕ Add / Update</button>
+                    <button class="btn btn-teal" onclick="generateKey()">🔑 Generate License Key</button>
+                </div>
+            
+            <div class="card teal-card" id="key-card" style="display: none;">
+                <h2 class="neon-teal">📋 License Key</h2>
+                <p style="color: #888; font-size: 0.9em; margin-bottom: 10px;">Copy and send to user:</p>
+                <div class="key-output show">
+                    <pre id="generated-key"></pre>
+                    <button class="copy-btn" onclick="copyKey()">📋 Copy</button>
+                    <button class="copy-btn" onclick="testKey()">🧪 Test</button>
+                </div>
+                <div id="key-test-result" style="margin-top: 10px; color: #00ff88; font-size: 0.9em;"></div>
+            
+            <div class="card purple-card">
+                <h2 class="neon-purple">📋 All Users</h2>
+                <table class="users-table">
+                    <thead>
+                        <tr>
+                            <th>User</th><th>Plan</th><th>Pay Date</th><th>Expires</th><th>Status</th><th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-body"></tbody>
+                </table>
+            </div>
+        
+        <footer>
+            <p class="tagline">Made for degens, by degens 💎🙌</p>
+            <p style="margin-top: 10px; color: #444;">© 2025 jmenichole</p>
+        </footer>
+    </div>
+    
+    <div class="help-modal" id="help-modal">
+        <div class="help-content">
+            <h2>🆘 Help & FAQ</h2>
+            <h3>💰 Payment Flow</h3>
+            <p>1. User sends $5 or $40 via tip.cc to jmenichole in Discord<br>
+            2. You add them here with plan and pay date<br>
+            3. Generate and send them the license key</p>
+            <h3>🔑 License Format</h3>
+            <p>Base64 JSON with: u=username, e=expiry, p=plan, v=version</p>
+            <h3>⚡ Rate Limiting</h3>
+            <p>1 second between actions</p>
+            <button class="btn btn-primary help-close" onclick="hideHelp()">✓ Got It!</button>
+        </div>
+    
+    <div class="toast" id="toast">✅ Done!</div>
+
+    <script>
+        const PASSKEY = 'moon2025';
+        const PLANS = { trial: { days: 2, price: 0 }, monthly: { days: 30, price: 5 }, yearly: { days: 365, price: 40 } };
+        let users = {};
+        let lastAction = 0;
+        
+        function checkRateLimit() { const now = Date.now(); if (now - lastAction < 1000) return false; lastAction = now; return true; }
+        
+        function login() {
+            if (!checkRateLimit()) return;
+            if (document.getElementById('passkey').value === PASSKEY) {
+                sessionStorage.setItem('admin_auth', 'true');
+                showDashboard();
+            } else { document.getElementById('login-error').style.display = 'block'; }
+        }
+        
+        function logout() { sessionStorage.removeItem('admin_auth'); location.reload(); }
+        
+        function showDashboard() {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            loadData();
+        }
+        
+        if (sessionStorage.getItem('admin_auth') === 'true') showDashboard();
+        
+        function loadData() {
+            try { const saved = localStorage.getItem('degenping_admin_users'); if (saved) users = JSON.parse(saved); } catch (e) { users = {}; }
+            updateUI();
+        }
+        
+        function saveData() {
+            localStorage.setItem('degenping_admin_users', JSON.stringify(users));
+            updateUI();
+            showToast('✅ Saved!');
+        }
+        
+        function getExpiryDate(payDate, plan) {
+            const d = new Date(payDate);
+            d.setDate(d.getDate() + PLANS[plan].days);
+            return d;
+        }
+        
+        function getDaysLeft(payDate, plan) { return Math.ceil((getExpiryDate(payDate, plan) - new Date()) / (1000 * 60 * 60 * 24)); }
+        
+        function isExpired(payDate, plan) { return getDaysLeft(payDate, plan) < 0; }
+        
+        function formatDate(d) { return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }); }
+        
+        function updateUI() {
+            const list = Object.keys(users);
+            document.getElementById('total-users').textContent = list.length;
+            let active = 0, expired = 0, revenue = 0;
+            list.forEach(u => {
+                if (!isExpired(users[u].payDate, users[u].plan)) active++; else expired++;
+                revenue += PLANS[users[u].plan].price;
+            });
+            document.getElementById('active-users').textContent = active;
+            document.getElementById('expired-users').textContent = expired;
+            document.getElementById('revenue').textContent = '$' + revenue;
+            
+            const tbody = document.getElementById('users-body');
+            tbody.innerHTML = '';
+            list.sort((a, b) => getDaysLeft(users[b].payDate, users[b].plan) - getDaysLeft(users[a].payDate, users[a].plan))
+                .forEach(username => {
+                    const u = users[username];
+                    const days = getDaysLeft(u.payDate, u.plan);
+                    const expiry = getExpiryDate(u.payDate, u.plan);
+                    let status = days < 0 ? `Expired ${Math.abs(days)}d ago` : `${days} days left`;
+                    let statusClass = days < 0 ? 'status-expired' : (days <= 3 ? 'status-expiring' : 'status-active');
+                    let planClass = `plan-${u.plan}`;
+                    
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `<td><strong>${username}</strong></td><td><span class="plan-badge ${planClass}">${u.plan}</span></td><td>${formatDate(new Date(u.payDate))}</td><td>${formatDate(expiry)}</td><td class="${statusClass}">${status}</td><td><button class="btn btn-danger" style="padding: 5px 10px; font-size: 0.8em;" onclick="removeUser('${username}')">🗑️</button></td>`;
+                    tbody.appendChild(tr);
+                });
+        }
+        
+        function addUser() {
+            if (!checkRateLimit()) return showToast('⏳ Wait...');
+            const username = document.getElementById('username').value.trim().toLowerCase();
+            const plan = document.getElementById('plan').value;
+            const payDate = document.getElementById('pay-date').value;
+            if (!username || !payDate) return showToast('📝 Fill all fields!');
+            users[username] = { payDate, plan, updatedAt: new Date().toISOString() };
+            saveData();
+            document.getElementById('username').value = '';
+            showToast(`✅ Added ${username}`);
+        }
+        
+        function generateKey() {
+            if (!checkRateLimit()) return showToast('⏳ Wait...');
+            const username = document.getElementById('username').value.trim().toLowerCase();
+            if (!username || !users[username]) return showToast('📝 User not found!');
+            
+            const u = users[username];
+            const expiry = getExpiryDate(u.payDate, u.plan).toISOString().split('T')[0];
+            const token = btoa(JSON.stringify({ u: username, e: expiry, p: u.plan, v: 1 }));
+            
+            document.getElementById('generated-key').textContent = token;
+            document.getElementById('key-card').style.display = 'block';
+            showToast('🔑 Key generated!');
+        }
+        
+        function copyKey() {
+            const key = document.getElementById('generated-key').textContent;
+            navigator.clipboard.writeText(key).then(() => showToast('📋 Copied!'));
+        }
+        
+        function testKey() {
+            try {
+                const key = document.getElementById('generated-key').textContent;
+                const d = JSON.parse(atob(key));
+                const days = Math.ceil((new Date(d.e) - new Date()) / (1000 * 60 * 60 * 24));
+                document.getElementById('key-test-result').textContent = `🧪 @${d.u}: ${days} days (${d.p})`;
+            } catch (e) {
+                document.getElementById('key-test-result').textContent = '❌ Invalid key';
+            }
+        }
+        
+        function removeUser(username) {
+            if (!checkRateLimit()) return;
+            if (confirm(`Remove ${username}?`)) { delete users[username]; saveData(); showToast('🗑️ Removed'); }
+        }
+        
+        function showHelp() { document.getElementById('help-modal').classList.add('show'); }
+        function hideHelp() { document.getElementById('help-modal').classList.remove('show'); }
+        
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2000);
+        }
+        
+        document.getElementById('pay-date').value = new Date().toISOString().split('T')[0];
+        document.getElementById('help-modal').addEventListener('click', e => { if (e.target === this) hideHelp(); });
+    </script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+# Copyright (c) 2025 jmenichole
+# All rights reserved.
+
+# Windows-specific dependencies for DegenPing
+# These are in addition to the base requirements.txt
+
+PyQt6>=6.0
+requests>=2.28
+pytesseract>=0.3
+Pillow>=9.0
+
+# Windows-specific
+# tesseract-ocr must be installed separately from:
+# https://github.com/UB-Mannheim/tesseract/wiki
+# Add tesseract to PATH or set TESSERACT_CMD environment variable
+

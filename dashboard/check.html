@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🪙 DegenPing - Check License</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #0a0a0f 0%, #1a2e1a 50%, #0a0a0f 100%);
+            min-height: 100vh;
+            color: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container { max-width: 450px; width: 90%; padding: 30px 20px; }
+        
+        .neon-green { color: #00ff88; text-shadow: 0 0 10px #00ff88, 0 0 20px #00ff88; }
+        .neon-purple { color: #b388ff; text-shadow: 0 0 10px #b388ff; }
+        .neon-pink { color: #ff4081; text-shadow: 0 0 10px #ff4081; }
+        .neon-gold { color: #ffc107; text-shadow: 0 0 10px #ffc107; }
+        
+        .card {
+            background: rgba(26, 46, 26, 0.9);
+            border: 3px solid #00ff88;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 0 40px rgba(0, 255, 136, 0.2);
+            text-align: center;
+        }
+        
+        h1 { font-size: 2em; margin-bottom: 5px; }
+        .tagline { color: #ff6b6b; font-style: italic; margin-bottom: 25px; }
+        
+        .input-group { margin: 25px 0; }
+        
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #333;
+            border-radius: 12px;
+            background: #0a0a0f;
+            color: #fff;
+            font-size: 1em;
+            text-align: center;
+            font-family: monospace;
+        }
+        input:focus { outline: none; border-color: #00ff88; box-shadow: 0 0 20px rgba(0, 255, 136, 0.3); }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #00ff88 0%, #00cc6a 100%);
+            color: #0a0a0f;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.4);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 30px rgba(0, 255, 136, 0.6); }
+        
+        .result {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 12px;
+        }
+        .result.show { display: block; }
+        .result.valid { background: rgba(0, 255, 136, 0.1); border: 2px solid #00ff88; }
+        .result.expired { background: rgba(255, 82, 82, 0.1); border: 2px solid #ff5252; }
+        .result.error { background: rgba(255, 193, 7, 0.1); border: 2px solid #ffc107; }
+        
+        .result-icon { font-size: 3em; margin-bottom: 10px; }
+        .result-username { font-size: 1.3em; font-weight: bold; margin-bottom: 5px; }
+        .result-plan { font-size: 0.9em; color: #888; }
+        .result-days { font-size: 2em; font-weight: bold; margin: 15px 0; }
+        .result-expires { font-size: 0.85em; color: #888; }
+        
+        .pricing {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #333;
+        }
+        .pricing h3 { color: #00ff88; margin-bottom: 15px; font-size: 1em; }
+        .pricing-cards { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .pricing-card {
+            background: rgba(26, 26, 46, 0.8);
+            border: 2px solid;
+            border-radius: 10px;
+            padding: 12px 15px;
+            font-size: 0.85em;
+        }
+        .pricing-card.trial { border-color: #00ff88; }
+        .pricing-card.monthly { border-color: #b388ff; }
+        .pricing-card.yearly { border-color: #ffc107; }
+        .pricing-amount { font-weight: bold; font-size: 1.1em; }
+        
+        .help-box {
+            margin-top: 25px;
+            padding: 15px;
+            background: rgba(179, 136, 255, 0.1);
+            border-radius: 10px;
+            border-left: 4px solid #b388ff;
+            font-size: 0.85em;
+            text-align: left;
+        }
+        .help-box h4 { color: #b388ff; margin-bottom: 10px; }
+        .help-box p { color: #aaa; line-height: 1.6; margin-bottom: 8px; }
+        
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #00ff88;
+            color: #0a0a0f;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-weight: bold;
+            display: none;
+            z-index: 1000;
+        }
+        .toast.show { display: block; animation: slideUp 0.3s ease; }
+        @keyframes slideUp { from { transform: translate(-50%, 100%); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+        
+        @media (max-width: 400px) {
+            .pricing-cards { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1 class="neon-green">🪙 DegenPing</h1>
+            <p class="tagline">Made for degens, by degens 💎🙌</p>
+            
+            <div class="input-group">
+                <input type="text" id="license-key" placeholder="🔑 Paste license key here..." onkeypress="if(event.key==='Enter')checkLicense()">
+            </div>
+            
+            <button class="btn btn-primary" onclick="checkLicense()">🔍 Check License</button>
+            
+            <div class="result" id="result">
+                <div class="result-icon" id="result-icon"></div>
+                <div class="result-username neon-green" id="result-username"></div>
+                <div class="result-plan" id="result-plan"></div>
+                <div class="result-days" id="result-days"></div>
+                <div class="result-expires" id="result-expires"></div>
+            
+            <div class="pricing" id="pricing" style="display: none;">
+                <h3>💰 Upgrade to Full Access</h3>
+                <div class="pricing-cards">
+                    <div class="pricing-card trial">
+                        <div class="pricing-amount">FREE</div>
+                        <div>2-Day Trial</div>
+                    <div class="pricing-card monthly">
+                        <div class="pricing-amount">$5</div>
+                        <div>Monthly</div>
+                    <div class="pricing-card yearly">
+                        <div class="pricing-amount">$40</div>
+                        <div>Yearly</div>
+                </div>
+            
+            <div class="help-box">
+                <h4>💳 How to Upgrade</h4>
+                <p>1. Send $5/month or $40/year via <b>tip.cc</b> to <b>jmenichole</b> in Discord</p>
+                <p>2. I'll generate your license key</p>
+                <p>3. Paste it above to activate!</p>
+            </div>
+    </div>
+    
+    <div class="toast" id="toast">✅ Copied!</div>
+
+    <script>
+        const PLANS = {
+            trial: { days: 2, name: 'Free Trial' },
+            monthly: { days: 30, name: 'Monthly' },
+            yearly: { days: 365, name: 'Yearly' }
+        };
+        
+        let lastCheck = 0;
+        
+        // Check for license in URL
+        window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const license = urlParams.get('license');
+            if (license) {
+                document.getElementById('license-key').value = license;
+                checkLicense();
+            }
+        };
+        
+        function checkLicense() {
+            const now = Date.now();
+            if (now - lastCheck < 2000) return;
+            lastCheck = now;
+            
+            const key = document.getElementById('license-key').value.trim();
+            const result = document.getElementById('result');
+            
+            if (!key) {
+                showResult('❓', 'Enter your license key', '', '', '', 'error');
+                document.getElementById('pricing').style.display = 'none';
+                return;
+            }
+            
+            try {
+                const decoded = JSON.parse(atob(key));
+                const username = decoded.u || 'Unknown';
+                const expiry = decoded.e || 'Unknown';
+                const plan = decoded.p || 'trial';
+                const planInfo = PLANS[plan] || PLANS.trial;
+                
+                const expiryDate = new Date(expiry);
+                const now = new Date();
+                const daysLeft = Math.ceil((expiryDate - now) / (1000 * 60 * 60 * 24));
+                
+                if (daysLeft < 0) {
+                    showResult('⏰', `@${username}`, `${planInfo.name} (Expired)`, `${Math.abs(daysLeft)} days ago`, `Was valid until ${expiry}`, 'expired');
+                    document.getElementById('pricing').style.display = 'block';
+                } else if (daysLeft <= 3) {
+                    showResult('⚠️', `@${username}`, `${planInfo.name}`, `${daysLeft} days left`, `Expires ${expiry}`, 'error');
+                    document.getElementById('pricing').style.display = 'block';
+                } else {
+                    showResult('✅', `@${username}`, `${planInfo.name}`, `${daysLeft} days left`, `Expires ${expiry}`, 'valid');
+                    document.getElementById('pricing').style.display = 'none';
+                }
+            } catch (e) {
+                showResult('❌', 'Invalid Key', 'Could not parse license', '', 'Check your key and try again', 'error');
+                document.getElementById('pricing').style.display = 'block';
+            }
+        }
+        
+        function showResult(icon, username, plan, days, expires, type) {
+            const r = document.getElementById('result');
+            document.getElementById('result-icon').textContent = icon;
+            document.getElementById('result-username').textContent = username;
+            document.getElementById('result-plan').textContent = plan;
+            document.getElementById('result-days').textContent = days;
+            document.getElementById('result-expires').textContent = expires;
+            
+            r.className = 'result show ' + type;
+        }
+        
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2000);
+        }
+    </script>
+</body>
+</html>
